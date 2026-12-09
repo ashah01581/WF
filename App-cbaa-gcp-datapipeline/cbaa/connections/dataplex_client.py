@@ -37,3 +37,35 @@ for attempt in range(1, max_attempts + 1);
 response = self, _session, get(
 url, headers=self, _auth _headers(), timeout=self,_http_timeout_seconds
 
+logger. info(
+"Dataplex entry lookup attempt %d/%: HTTP %d*, attempt, max_attempts, response. status_code,
+if response.status_code == 200:
+return response.json()
+if response.status_code not in _RETRYABLE STATUS_CODES:
+_raise_for_status(response, "entry lookup")
+if attempt ‹ max attempts:
+time.sleep(retry_interval_seconds)
+raise ConnectorError
+f"Dataplex entry {entry_name] not available after {max attempts} attempts " f"(last HTTP {response.status_code if response is not None else None])
+def bind aspects(self, entry_name: str, aspects: dict[str, Any]) -> dict[str, Any]:
+""Add or update aspects without removing existing ones.'
+response = self._session.patch(
+*{DATAPLEX API_BASE URL}/{entry_name),
+params={
+"updateMask": "aspects",
+"allowMissing": "false"
+"deleteMissingAspects": "false",
+json={"name": entry_name, "aspects": copy.deepcopy(aspects)}, headers-self. auth_headers (), timeout=self. _http_timeout_seconds,
+Tosser if bound to spect (e) to o, in (aspects), entry, name)
+return response, json()
+def auth headers(self) -> dict[str, stri:
+if self, credentials is None or self. _auth_request is None:
+self._credentials, _ = google,auth.defaultscopes=_scoPES)
+self._auth_request = google,auth.transport.requests.Request()
+if not self, credentials, valid;
+self, _credentials, refresh(self, _auth_request)
+"Authorization": f"Bearer (self,_credentials, token)",
+"Accept"; "application/json",
+"Content-Type"; "application/jeon",
+
+
