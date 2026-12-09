@@ -58,3 +58,31 @@ raise ConnectorError(f"CBSP response has unsupported status {parsed,status!}") f
 ("cons_alert count, parsed, cons_alert_count), ("alert_count", parsed,alert_count),
 
 
+if count is not None and count ‹ 0:
+raise ConnectorError(f'CBSP response {name} cannot be negative")
+count_details = payload.get("CBSPAlerts", (}).get ("countDetails", {})
+expected_counts = f
+"cons_alert_count": count details.get ("ConsAlertscount"),
+"alert_count": count details.get ("Alertscount"),
+for name, count in ( (*cons_alert count", parsed. cons alert_count), ("alert count, parsed.alert_count),
+expected = _optional_int (expected_counts[name])
+if count is not None and expected is not None and count › expected:
+raise ConnectorError(f"CBSP response {name} exceeds the submitted count)
+return parsed
+def parse_response(body: Any)
+-> CbspResponse:
+*parse the CBSP intake response used by the legacy payload transfer job."*" if not isinstance(body, dict) or not body.get("status"): raise ConnectorError(CBSP response is missing statust)
+summary = body.get (process_summary) or f}
+issues = body.get("data_quality_issues_details®) or Il if not isinstance(summary, dict) or not isinstance(issues, list): raise ConnectorError(CBSP response has an unexpected structure")
+return CbspResponse(
+request_ref_id-body.get ("request_ref_id"), status-str (body ["status"]) •strip(), cons alert_count=_optional_int (summary.get ("proc_cons_alerts_count")), alert count-optional_int (summary.get ("proc_alerts_count)), start_time=summary.get ('start time*), end time=summary.get ("end_time"), rejections-tuple(
+cbspRejection(str(issue.get("cons_alert_id")), issue.get("error_message"))
+for issue in issues
+if isinstance(issue, dict) and issue.get (cons_alert ida) is not None
+_optional_int(value; Any) → int| None: if value in (None, ¿):
+return None
+try;
+return int (value)
+except (TypeError, ValueError) as error!
+raise ConnectorError(fACBSP response count is not numeric: {valueir]") from error
+
