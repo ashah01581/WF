@@ -51,3 +51,4 @@ REQUIRED_TYPES = 1
 "contributing_object_id"; "STRING",
 "date_of_occurence"; "DATE",
 
+
