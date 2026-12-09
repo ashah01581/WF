@@ -69,3 +69,12 @@ self, _credentials, refresh(self, _auth_request)
 "Content-Type"; "application/jeon",
 
 
+def raise_for status(response: requests.Response, action: str) -> None:
+if response.ok:
+return
+error type = (
+RetryableConnectorError
+if response.status_code = 429 or response.status_code ›= 500
+else ConnectorError
+raise error_type(
+f"Dataplex {action} failed with HTTP {response.status_code}: {response.text[:1000])
