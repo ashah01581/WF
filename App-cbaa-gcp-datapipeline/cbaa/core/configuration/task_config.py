@@ -29,3 +29,95 @@ mode; str | None = None
 class Taskconfig:
 store resolved names and settings for one strategy DAG.
 "tables* contains Bigguery names and assets* contains source ledger names.
+
+
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+dag id: str
+outputs: Mapping[str, outputTable] = field(default_factory=dict)
+tables: Mapping[str, str] = field(default_factory=dict)
+assets: Mapping[str, str] = field(default_factory=dict)
+functions: Mapping[str, str] = field(default_factory=dict)
+artifact_dataset: str | None = None
+artifact_ttl hours: int = 24
+readiness: ReadinessSettings = ReadinessSettings)
+cbsp: Cbspsettings = Cbspsettings)
+failure_events: tuple[str, ...] = ("dag_failure",)
+64
+65
+66
+67
+68
+69
+@property def artifacts
+dataset(self) -> str:
+"Dataset for run-scoped artifacts (DAG config "*artifacts.dataset**)."** if not self.artifact_dataset:
+raise ValidationError(f"{self.dag id] has no configured artifacts.dataset)
+return self.artifact dataset
+70
+71
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+on_demo C
+def output(self, name:
+str -> OutputTable:
+if name not in self.outputs:
+raise ValidationError(f {self.dag_id} has no configured output {namelr])
+return self.outputs[name]
+def build_task_config(dag_config: dict[str, Any]) -> Taskonfig:
+"*Resolve and validate every name a strategy task uses.*I.
+dag_id = dag_config[dag_id"]
+if "landing" in dag_config: raise ValidationError(
+f"{dag_id} DAG config has a landing section, but strategies never land sources. "
+"Declare the source as a catalog input; its source landing DAG records each load " in the source load ledger.
+outputs name:
+inputs = dag_config.get('inputs", {})
+_output (name, spec) for name, spec in dag_config.get"outputs f})items()}
+tables = {name: _input_table(name, spec) for name, spec in inputs.items()s
+assets = {name: spec["asset"] for name, spec in inputs.items() if spec.get("asset®)}
+artifacts = dag_config.get ("artifacts", f})
+if not artifacts,get ("dataset"):
+raise ValidationError(f"{dag_id} has no configured artifacts.dataset")
+ttl hours = artifacts, get ("ttl hours", 24)
+if not isinstance(ttl hours, int) or ttl hours ‹ 1: return Taskconfigl
+raise Validationerror("artifacts,ttl_hours must be a positive integen")
+
+
+
