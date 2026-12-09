@@ -150,3 +150,16 @@ return ReadinessSettings sources-tuple (sources),
 poke _interval_seconds=spec,get ("poke_interval_seconds", defaults,poke_interval_seconds), timeout_seconds=spec, get ("timeout_seconds", defaults,timeout_seconds),
 
 
+def _input table(name: str, spec: dict[str, Any]) -> str:
+parts = [spec.get ("project"), spec.get ("dataset"), spec.get ("table")]
+_qualified(f"input {name}", ".".join(part for part in parts if part))
+def _identifier(value: str, label: str) -> str: if not isinstance(value, str) or not .
+_IDENTIFIER.fullmatch(value):
+raise ValidationError(f"Invalid BigQuery name for {label}: {value!r}")
+return value
+59
+60
+def
+_qualified(label: str, value: str) > str: if not isinstance(value, str) or not _QUALIFIED_NAME.fullmatch(value):
+raise ValidationError(fInvalid BigQuery name for {label}: {value!r}")
+return value
