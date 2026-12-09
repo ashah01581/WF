@@ -31,3 +31,43 @@ from cbaa.core.infrastructure.retry_policy import with_retry
 DEFAULT_TIMEOUT_SECONDS = 30
 DEFAULT_EXPIRES_IN_SECONDS = 1800
 TOKEN_REFRESH_BUFFER_SECONDS = 60
+
+class ApigeeAuthclient:
+""Request Apigee client-credentials tokens and reuse one until it nearly expires."'." def
+init (self, profile: dict[str, str]) -> None: if not profile:
+raise ValidationError("Apigee profile is required")
+self_profile = profile
+self._token: str | None = None
+self._token_expires_at = 0.0
+def get client id(self) -> str:
+| return self._secret("client id secret")
+@with retryO
+def get_token(self) -> str:
+if self._token and time.monotonic() ‹ self._token_expires at:
+return self._token
+client id = self. secret ("client id secret*)
+client_secret = self._secret ('client_secret_secret")
+token_url = self. profile.get(token_url)
+if not token url:
+raise ValidationError("Apigee profile must provide token_url")
+timeout = self. _profile.get("timeout_seconds", DEFAULT_TIMEOUT_SECONDS)
+if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout ‹ 1: raise ValidationError(Apigee timeout_seconds must be a positive integer®)
+ca_cert_path = None
+verify: str | bool = True
+ca_cert_secret = self. profile.get (ca_cert_secret*)
+if ca_cert_secret:
+ca_cert_path = get_ca_cert_path(
+ca_cert_secret, self._profile.get ("ca_cert_secret_project")
+verify = ca_cert_path
+try:
+return self, request_token(token url, client_id, client_secret, timeout, verify)
+finally:
+remove_ca_cert (ca_cert_path)
+_secret (self, key; str) -> str;
+secret_id = self, profile, get (key)
+if not secret id;.
+label = "client ID secret" if key = "client id_secret" else key
+raise ValidationError(fApigee profile must provide (label]")
+project = self, _profile,get (f"{key) _project") or self, profile,get ("secret_project")
+return get_secret_value(secret_id, project)
+
