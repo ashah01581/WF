@@ -71,3 +71,31 @@ raise ValidationError(fApigee profile must provide (label]")
 project = self, _profile,get (f"{key) _project") or self, profile,get ("secret_project")
 return get_secret_value(secret_id, project)
 
+def _request_token( self, token_url: str, client id: str, client_secret: str, timeout: int,
+verify: str | bool,
+•>Str：
+response = requests.post (
+token_url, data=("grant_type": "client_credentials"}, auth-(client_id, client_secret), timeout-timeout, verify-verify,
+response.raise_for_status()
+except requests.HTTPError as error:
+status = error.response.status_code if error.response is not None else None
+retryable = status is not None and (status == 429 or status ›= 500)
+error_type = RetryableConnectorError if retryable else ConnectorError
+raise error_type(f"Apigee token request failed: {error]") from error
+payload = response.json()
+token = payload.get ('access_token")
+expires_in = int (payload.get ("expires_in", DEFAULT_EXPIRES_IN_SECONDS))
+except (TypeError, ValueError, AttributeError) as error:
+raise ConnectorError(Apigee token response is invalidi) from error
+if not isinstance(token, str) or not token or expires_in ‹ ø: raise ConnectorError(Apigee token response is invalid®)
+self. _token = token
+self._token_expires_at = time.monotonic() + max(
+0, expires_in - TOKEN_REFRESH_BUFFER_SECONDS
+return token
+def get secret_value(secret_id: str, secret_project: str | None) -> str:
+Return the latest value of a Secret Manager secret. on. try:
+return secret_text (secret_id, secret_project)
+except ValidationError as error:
+raise ConnectorError(str(error)) from error
+
+
