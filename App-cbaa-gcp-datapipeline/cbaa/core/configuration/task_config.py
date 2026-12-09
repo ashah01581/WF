@@ -120,4 +120,33 @@ if not isinstance(ttl hours, int) or ttl hours ‹ 1: return Taskconfigl
 raise Validationerror("artifacts,ttl_hours must be a positive integen")
 
 
+return Taskconfig( dag_id-dag_ id,
+8
+outputs-outputs, tables-tables, assets-assets,
+functions={
+name: _qualified(ffunction {name}i, value)
+for name, value in dag config.get ("functions", (}) items () artifact dataset=_ identifier(artifacts["dataset"l, "artifact dataset"), artifact ttl_hours-ttl_hours,
+readiness= readiness(dag_config.get ("readiness", {}), tables, assets), cbsp=Cbspsettings(**dag_config.get ("cbsp", {})),
+failure_events=tuple(
+dag config.get ("notifications", (}).get ("on failure", I"dag failure"1)
+def
+_output(name: str, spec: dict[str, Any]) > outputTable: return OutputTable(
+dataset-_identifier(spec["dataset"], f"output {name} dataset"), table-_identifier(spec["table"], f"output {name} table"), merge_mode=spec.get ("merge_mode", "upsert"), write_disposition=spec.get ("write_disposition", "WRITE APPEND"),
+def readiness
+spec: dict[str, Any], tables: dict[str, str], assets: dict[str, str]
+-› ReadinessSettings:
+sources = spec.get ("sources", I])
+if not isinstance(sources, list):
+raise ValidationError("readiness,sources must be a list of input names")
+for name in sources:
+if name not in tables:
+raise ValidationError(f"Readiness source {name!r} is not a configured input")
+if name not in assets:
+raise ValidationError(f"Readiness source {name!r} is not a catalog asset")
+if len(set (sources)) 1= len(sources):
+raise ValidationError("readiness, sources lists an input more than once")
+defaults = ReadinessSettings()
+return ReadinessSettings sources-tuple (sources),
+poke _interval_seconds=spec,get ("poke_interval_seconds", defaults,poke_interval_seconds), timeout_seconds=spec, get ("timeout_seconds", defaults,timeout_seconds),
+
 
