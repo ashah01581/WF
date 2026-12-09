@@ -201,6 +201,42 @@ fSELECT\n {select_list}\nFROM keyed
 
 
 
-
+4
+5
+6
+7
+8
+9
+1
+2
+4
+5
+6
+7
+8
+9
+1
+2
+~
+38
+39
+def assemble alerts task( scenflow: TableArtifact, config: Taskconfig, stage_name: str,
+cbaa strategy id: int,
+contract: DataContract | None = None,
+**context: Any,
+) -> TableArtifact:
+run = EngineRun(config, stage_
+name, cbaa_strategy_id, context)
+columns = run.columns(scenflow)
+check_scenflow output(columns, contract)
+metadata = run.load_metadata()
+scenarios = metadata.effective_scenarios(
+sql = build assembly_sql(columns, sorted(scenarios), metadata.consolidation_groups())
+alerts = run.materialize(sql, {scenflow: scenflow})
+dropped = scenflow["row_count"] - alerts["row_count"]
+if dropped:
+Logger .info
+*%s dropped %s findings of scenarios not effective on %s, stage_name, dropped, run. business_date,
+return run.store, validate_contract (alerts, ALERT_CONTRACT)
 
 
