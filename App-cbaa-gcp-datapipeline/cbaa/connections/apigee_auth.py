@@ -98,4 +98,21 @@ return secret_text (secret_id, secret_project)
 except ValidationError as error:
 raise ConnectorError(str(error)) from error
 
+def get_ca_cert_path(secret_id: str, secret_project: str None) -> str:
+**"'Write a base64-encoded CAbundle from Secret Manager to a temporary PEM file.""
+cert_bytes = base64. b64decode(get_secret_value(secret_id, secret_project), validate-True)
+with tempfile.NamedTemporaryFile(
+mode-"wb', prefix-"apigee-ca-", suffix-".pem", delete-False
+) as cert_file:
+cert_file.write(cert_bytes)
+cert_path = Path(cert_file.name)
+os.chmod (cert_path, 00600)
+return str (cert_path)
 
+def remove_ca_cert (path: str | None) -> None:
+if path:
+
+try:
+Path(path).unlink(missing_ok-True)
+except OSError:
+pass
