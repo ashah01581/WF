@@ -1,0 +1,1 @@
+"""Shared AGP (SCENFLON) step: alert assembly."""
