@@ -126,6 +126,81 @@ alert_key = (
 f"CONCAT ({strategy}, 'I', CAST(scenario_id AS STRING), "I', contributing object id, " frI', {business_date})*
 
 
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+alert key =
+f" CONCAT ({strategy), 'I', CAST(scenario id AS STRING), 'I', contributing object id, f"'|', {business_date})
+group_key = (
+f" CONCAT ({strategy], "I', cons_group, "|', actionable_entity_id, 'I', {business_date})"
+select_list = ", In "join(
+fi (uuid from(alert key)} AS alert id", f" (uuid from(group_key)} AS alert_grp_id,
+"@strategy_id AS strategy_id,
+"cons_group",
+"scenario_id",
+"contributing object id", actionable entity idi,
+"date_of_occurence",
+"@business_date AS business date",
+"@run id AS run idi
+"@metadata_version AS metadata_version", f* {(Alertstatus,NEW.value]' AS status",
+"CAST(NULL AS STRING) AS status_reason",
+"CAST(NULL AS STRING) AS qa details",
+"CAST (NULL AS STRING) AS kels_details",
+"'N' AS aged alert indicator",
+*passthrough,
+group_expression = (
+f"CASE scenario id {group_case} END" if group_case else "CAST(NULL AS STRING)"
+star = f"* EXCEPT ({ACTIONABLE_ENTITY_COLUMN])" if ACTIONABLE_ENTITY_COLUMN in columns else "*"
+return (
+"WITH keyed AS (\n"
+f" SELECT {star}, {group_expression} AS cons_group, \n" {actionable} AS actionable_entity_id\nại
+FROM [{ input_scenflow_table }}\ni
+f WHERE scenario id IN {int_list (scenario_ids)}\n"
+)\n"
+fSELECT\n {select_list}\nFROM keyed
+
+
+
 
 
 
