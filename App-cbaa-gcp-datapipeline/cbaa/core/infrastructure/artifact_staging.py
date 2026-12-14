@@ -117,3 +117,40 @@ self._client.delete_table(artifact ["table_id"], not_found_ok=True)
 
 
 
+def delete_run_artifacts(self, config: Taskconfig, run_id: str) -> None:
+"""Delete the run's transient artifacts.Expiration remains a recovery guard if cleanup does not run.""«
+prefix = fa strategy_[identifier(config,dag id, 'dag id'))."
+suffix = f_ {self._run part(run id)}"
+dataset_ref = f"{self. project_id}{config,artifacts_dataset]"
+for table in self. client. list tables(dataset ref):
+table_name = table. table_id
+if table_name.startswith(prefix) and table_name.endswith(suffix):
+self._client.delete_table(f"{dataset_ref}.{table_name]", not_found_ok=True)
+def _artifact_table_id(self, config: Taskconfig, stage_name: str, run_id: str) → str:
+dag_id = identifier(config.dag id, dag ide)
+stage =
+stunidentifier (stage_name, stage name*)
+f" {self._project_id] {config.artifacts_dataset}."
+"_strategy {dag id) (stage)_{self._run part(run_id))
+def _artifact(self, table_id: str) -› TableArtifact:
+return "table_id": table_id, "row count": self._client.get_table(table_id) .num_rows}
+def _create_artifact_table(
+self,
+table id: str, query: str, config: TaskConfig,
+query_parameters: list[Any] | None = None,
+) → None:
+ttl_hours = config.artifact_ttl_hours
+if query_parameters:
+# DDL rejects query parameters, so write directly
+job_config = bigquery.QueryJobConfig(
+destination-table_id, write_disposition="WRITE_TRUNCATE", create disposition="CREATE_IF NEEDED", query_parameters-query_parameters,
+self._client.query (query, job_config-job_config) .result()
+table = self. _client.get_table(table_id)
+table,expires = datetime.now(UTC) * timedelta(hours ttl_hours)
+self._client.update_table(table, ["expires"])
+return
+statement = (
+F"CREATE OR REPLACE TABLE " {table_id}® "
+"ОДЕНУ. (С, Лог) но) «ТЕЛЕВТАР, ДО(СИТ „ТИВТАР(),
+f"AS {query)"
+self._client.query(statement), result()
