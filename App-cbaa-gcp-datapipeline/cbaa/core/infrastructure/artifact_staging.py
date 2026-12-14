@@ -56,3 +56,33 @@ raise ValidationError(
 keys = ", ",join(
 f" (_identifier (key, 'business key')}*" for key in contract,business_keys
 
+)
+
+duplicate_result = next
+self._client.query(
+"SELECT COUNT(*) AS duplicate key_count FROM " f" (SELECT {keys} FROM [table(artifact)} "
+"GROUP BY (keys HAVING COUNT(* > 1)I
+) result(
+if duplicate_result[ duplicate key_count]:
+raise ValidationError(
+f"Data contract failed for {contract.name}; duplicate business keys"
+return artifact
+def read_records(self, artifact: TableArtifact) -> list[dict[str, Any]]:
+"*"Read an artifact for a bounded external-service stage such as CBSP."*"
+rows = self._client.query(f"SELECT * FROM L_table(artifact))*").result()
+return [serialize_bigquery_record(dict(row)) for row in rows] def column_types(self, artifact: TableArtifact) -› dict[str, str]:
+""Lower-case column name > standard SQL type of an artifact, in column order.""" return f
+field.name.lower): _STANDARD TYPES.get (field.field type, field.field type) for field in self._client.get table(artifact["table_id"]) .schema
+def replace_records
+self, artifact: TableArtifact, records: list[dict[str, Any]]
+) > TableArtifact:
+"Replace an artifact after a bounded external-service enrichment stage."'. if not records:
+return artifact
+job_config = bigquery.LoadJobConfig(
+write_disposition-"WRITE_TRUNCATE®, create disposition-"CREATE NEVER®,
+source_format-bigquery, SourceFormat.NEWLINE_DELIMITED_JSON, autodetect-True,
+schema_update_options=[bigquery, Schemaupdateoption.ALLOW_FIELD_ADDITION],
+self._client.load_table_from_json(
+records, artifact[table_id], job_config-job_config
+) result()
+return self. _artifact(artifact ["table_id'])
