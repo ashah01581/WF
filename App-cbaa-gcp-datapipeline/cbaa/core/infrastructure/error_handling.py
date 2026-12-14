@@ -72,3 +72,26 @@ class ReconciliationError(PipelineError):
 31
 RETRYABLE_DOMAIN_ERRORS = (RetryableConnectorError,)
 
+
+def is_retryable(exc: BaseException) -> bool:
+Return whether a transient exception should trigger a retry. "'." if isinstance(exc, requests.Timeout | requests.ConnectionError):
+return True
+if isinstance(exc, requests.HTTPError):
+response = exc.response
+return response is not None and (response.status_code == 429 or response.status_code >= 500)
+return isinstance(exc, _RETRYABLE_DOMAIN ERRORS)
+63
+def handle_exception(exc: Exception, **context: Any) -> None:
+"Log an exception and notify operations without masking the original error."". logger.error(Pipeline error: %s | context=%s", exc, context, exc_info=exc)
+from cbaa.core.infrastructure import notification_service
+notification_context = {
+**context,
+"error®: str (exc),
+"error_type: type(exc)._
+try:
+notification_service.notify("pipeline_error", **notification_context)
+except Exception:
+# Notification failure must not replace the original pipeline failure.
+logger,exception("Failed to notify about pipeline error")
+
+
