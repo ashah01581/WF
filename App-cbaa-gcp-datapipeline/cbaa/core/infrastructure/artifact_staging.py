@@ -234,3 +234,72 @@ count_query
 return statement, count_query
 
 
+331
+332
+333
+334
+335
+336
+337
+338
+339
+340
+341
+342
+343
+344
+345
+346
+347
+348
+349
+350
+351
+352
+353
+354
+355
+356
+357
+358
+359
+360
+361
+362
+363
+364
+365
+366
+367
+368
+369
+370
+371
+372
+def_reject_unusable history_keys(
+self, source_table: str, keys: list[str], contract: Datacontract
+-> None:
+"Each incoming key must retire at most one open row and become one open row.""w
+key_list = "
+".join(f"'(key)" for key in keys)
+any null = " OR "
+„join(f{key)" IS NULL" for key in keys)
+result = next
+iter(
+self._client.query(
+*SELECT (SELECT COUNT (*) FROM " f* (SELECT {key_list} FROM " {source_table} "
+f*GROUP BY {key_list} HAVING COUNT(*) > 1)) AS duplicate_key_count, " f" (SELECT COUNTIF (fany_null}) FROM "{source_table}*) AS null_key_count"
+).result ()
+f result["duplicate_key_count"] or result["null_key_count"]:
+raise ValidationError(
+"Contract {contract.name} history publication needs one row per non-null "
+"business key; found {result['duplicate_key_count']} duplicate and " f"{result[ 'null_key_count"]} null keys®
+@staticmethod
+def _open_row(history: ScHistory) -> str:
+end_date =
+_identifier (history.end date, history column")
+return (
+f* (target."{end_date}" = DATE {string literal (history.open_end_date)} "
+f"OR target."(end date}" IS NULL)"
+
+
