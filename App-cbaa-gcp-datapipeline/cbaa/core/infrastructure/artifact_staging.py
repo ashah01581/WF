@@ -208,3 +208,29 @@ f"ON {self. key_join(keys)}
 f" {update_clause]WHEN NOT MATCHED THEN INSERT ({column list}) VALUES ({value list))
 
 
+def _history publication(
+self, target_table:
+str,
+source_table:
+str,
+columns: list[str], output: OutputTable, contract: DataContract,
+) > tuple[str, str]:
+history = contract.history
+if history is None:
+raise ValidationError(fiContract {contract.name} has no history settings)
+if output write_disposition = "WRITE_TRUNCATE":
+raise ValidationError
+"Contract {contract.name} keeps history, so its output cannot use WRITE TRUNCATE
+keys = self._contract_keys(contract, columns)
+missing = sorted(set(history.columns) - set(columns))
+if missing:
+raise ValidationError(
+"Contract {contract.name} history columns missing from artifact: {missing]"
+self._reject unusable_history_keys(source_table, keys, contract)
+statement = self._scdz_statement(target_table, source_table, columns, keys, history)
+count_query
+"SELECT COUNT(*) AS row_count FROM "{source_table}" AS source "
+"JOIN {target_table} AS target ON {self._key_join(keys)}. fAND {self. _open_row(history)}
+return statement, count_query
+
+
