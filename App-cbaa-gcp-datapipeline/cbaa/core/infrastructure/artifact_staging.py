@@ -1,4 +1,4 @@
-
+    
 store run-scoped strategy artifacts in Bigquery.
 Airflow XCom carries only a TableArtifact pointer.
 import re
@@ -302,4 +302,86 @@ return (
 f* (target."{end_date}" = DATE {string literal (history.open_end_date)} "
 f"OR target."(end date}" IS NULL)"
 
+
+363
+364
+365
+366
+367
+368
+369
+370
+371
+372
+373
+374
+375
+376
+377
+378
+379
+380
+381
+382
+383
+384
+385
+386
+387
+388
+389
+390
+391
+392
+393
+394
+395
+396
+397
+398
+399
+400
+401
+402
+403
+404
+405
+406
+407
+408
+409
+410
+def
+_scd2_statement(
+self, target_table: str, source_table: str, columns: list[str], keys: list[str], history: Schistory,
+> str:
+mone MERGE: retire the open row of each incoming key, then insert the incoming row.
+The source is read twice: the scd retire" copy matches open target rows and closes them; the other copy never matches and is inserted as the new open row.
+www
+current_flag =
+identifier (history.current flag, "history column")
+end_date = _identifier(history.end_date, "history column")
+column list = ",
+overrides = {
+"join(f"* {column]*" for column in columns)
+current_flag: string_literal (history.current_value), end date: fDATE {string_literal (history.open_end_date)]",
+value_list =", ".join(overrides.get(column, f"source."{column}*") for column in columns) return (
+"CREATE TABLE IF NOT EXISTS '{target_table} AS SELECT * FROM " f"* (source_table}" WHERE FALSE; " f*MERGE {target_table)" AS target USING (* f"SELECT TRUE AS _scd_retire, * FROM '{source_table]" "
+F"UNION ALL SELECT FALSE AS _scd_retire, * FROM " {source_table}") AS source " fON source._scd_retire AND {self._key_join(keys)} AND {self._open_row(history)} "
+"WHEN MATCHED THEN UPDATE SET "
+*** {current flag) = {string_literal(history.retired value)}, "
+p** {end_date}^
+= CURRENT_DATE({string_literal (history.timezone)}) "
+"WHEN NOT MATCHED AND NOT source._scd_retire THEN "
+*"INSERT ({column_list}) VALUES ({value_list})
+@staticmethod
+def _run_part(run_id: str) -> str:
+return _RUN_ID_PART.sub("_", run_id)[-48:]
+def
+identifier(value: str, label: str) -> str: if not IDENTIFIER.fullmatch(value):
+raise ValidationError(fInvalid {label}: {valuelr?")
+return value
+def
+_table(artifact: TableArtifact) -› str:
+return sql_table_id(artifact["table_id"], "artifact table")
 
