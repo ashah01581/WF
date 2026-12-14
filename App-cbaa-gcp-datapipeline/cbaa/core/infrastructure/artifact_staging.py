@@ -86,3 +86,34 @@ self._client.load_table_from_json(
 records, artifact[table_id], job_config-job_config
 ) result()
 return self. _artifact(artifact ["table_id'])
+
+def publish(
+self, artifact: Tablertifact, output: Outputtable, contract: Datacontract
+> TableArtifact:
+""write the artifact into output and return the verified target row count.
+The target is never replaced, so its partitioning, clustering, policy tags, row access policies, and encryption survive. WRITE_TRUNCATE swaps the rows in one transaction; otherwise rows are MERGEd by the contract's business keys. A contract with history keeps SCD type 2 history instead (see _scd2_statement*).
+row count is read back from the target (target rows for WRITE_TRUNCATE, artifact keys present in the target for MERGE), so reconciliation compares real outcomes.
+target_table = sql_table_id(f" {self._project_id].{output.table_ref]", "output table")
+source_table = _table(artifact)
+columns = self._columns(source_table)
+if contract.history:
+statement, count_query = self. _history_publication(
+target table, source_table, columns, output, contract
+elif output.write_disposition = "WRITE_TRUNCATE":
+statement = self._replace_statement(target_table, source_table, columns)
+count query = f"SELECT COUNT(*) AS row count FROM "{target_table}*"
+else:
+keys = self._contract_keys(contract, columns)
+statement = self._merge_statement(
+target_table, source_table, columns, keys,
+update_matched=output.merge_mode I= "insert_only",
+count_query = (
+f"SELECT COUNT(*) AS row count FROM {source_table]" AS source " f"JOIN {target_table) AS target ON {self._key_join(keys)}®
+self._client.query(statement).result()
+verified = next(iter(self._client,query(count_query),result()))["row_count"]
+return ("table_id": target_table, "row_count": int (verified)}
+def delete(self, artifact: TableArtifact) › None:
+self._client.delete_table(artifact ["table_id"], not_found_ok=True)
+
+
+
