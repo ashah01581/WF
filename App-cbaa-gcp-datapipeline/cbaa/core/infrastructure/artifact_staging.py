@@ -154,3 +154,36 @@ F"CREATE OR REPLACE TABLE " {table_id}® "
 "ОДЕНУ. (С, Лог) но) «ТЕЛЕВТАР, ДО(СИТ „ТИВТАР(),
 f"AS {query)"
 self._client.query(statement), result()
+
+def
+_columns(self, table id: str) > list[str]:
+columns = [
+_identifier (field.name, "source column") for field in self _client.get_table(table_id).schema
+if not columns:
+raise ValidationError(fArtifact (table_id) has no columns to publish")
+return columns
+@staticmethod
+def _contract_keys(contract: Datacontract, columns: list[str]) -> list[str]:
+if not contract.business_keys:
+raise ValidationError(
+"Contract {contract.name} must define business_keys for idempotent publication"
+keys = [identifier(key, "business key") for key in contract.business_keys]
+missing keys = set (keys) - set(columns)
+if missing keys:
+raise ValidationError(
+"Contract {contract.name} business_keys missing from artifact: "
+*"{sorted (missing_keys)}
+return keys
+@staticmethod
+def _key_join(keys: list[str]) -› str:
+return AND ".join(f™target. {key} = source."{key)*" for key in keys)
+@staticmethod
+def _replace_statement(target_table: str, source_table: str, columns: list[str]) -> str:
+column list =", "join(f** {column]*" for column in columns) return
+*"CREATE TABLE IF NOT EXISTS "{target table}" AS SELECT * FROM " p"" {source_table}" WHERE FALSE; "
+*BEGIN TRANSACTION; "
+*DELETE FROM " {target table]" WHERE TRUE; " f"INSERT INTO "{target table}" ({column_list}) "
+¡"SELECT {column_list} FROM " {source_table}"; "
+"COMMIT TRANSACTION;*
+
+
