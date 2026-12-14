@@ -187,3 +187,24 @@ column list =", "join(f** {column]*" for column in columns) return
 "COMMIT TRANSACTION;*
 
 
+def.
+_merge_statement self, target_table: str, source_table: str, columns: list [str], keys: list[str],
+update_matched: bool = True,
+→>Str：
+update columns = [column for column in columns if column not in keys]
+column list = "
+"join(f"* {column]*" for column in columns)
+value_list = ", " join(f"source." {column}*" for column in columns)
+update_clause =
+if update_columns and update_matched:
+assignments = "
+', " join(f"* {column} = source. {column}*" for column in update_columns)
+update_clause = f"WHEN MATCHED THEN UPDATE SET {assignments} "
+return
+"CREATE TABLE IF NOT EXISTS {target_table}" AS SELECT * FROM " p"{source_table} WHERE FALSE;
++'MERGE
+{target_table} AS target USING {source_table} AS source "
+f"ON {self. key_join(keys)}
+f" {update_clause]WHEN NOT MATCHED THEN INSERT ({column list}) VALUES ({value list))
+
+
