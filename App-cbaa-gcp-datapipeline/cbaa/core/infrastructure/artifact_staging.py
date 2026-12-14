@@ -24,3 +24,35 @@ def run_query
 self, config: Taskconfig, stage_name: str, sql: str, run_id: str,
 inputs: dict[str, TableArtifact] | None = None,
 
+query_parameters: list[Any] | None = None,
+) -> TableArtifact:
+""Materialize sql as this stage's artifact.
+**({ input_‹name>_table }}" reads the artifact passed as **inputs[name]""; every input must be read and every placeholder must have an input.
+inputs = inputs or (}
+referenced = set(_INPUT_PLACEHOLDER.findall (sq1))
+if referenced I= set(inputs): raise ValidationError(
+f"Stage {stage_name} SQL reads inputs {sorted (referenced)} f"but was given {sorted (inputs)}"
+rendered = _INPUT_PLACEHOLDER.sub(lambda match: f"" {_table(inputs[match.group(1)])}*", sql)
+table_id = self._artifact_table_id(config, stage_name, run_id)
+self. create_artifact_table(table_id, rendered, config, query_parameters)
+return self._artifact(table_id)
+def create_table_if_missing(self, output: OutputTable, template: TableArtifact) -> str:
+"""Create an empty output shaped like an artifact so history reads succeed."""
+table_id = sql_table_id(f" {self. _project_id}. {output.table_ref}", "output table")
+self._client.query(
+*"CREATE TABLE IF NOT EXISTS {table_id}" AS "
+*"SELECT * FROM "{table(template)}" WHERE FALSE* )-result()
+return table_id
+def validate contract(self, artifact: TableArtifact, contract: Datacontract) -› TableArtifact:
+checked_fields = tuple(dict.fromkeys((*contract.required_fields, *contract.business_keys)))
+if not checked fields: return artifact
+null_checks = ", ",join(
+F"COUNTIF(" (_identifier(field, 'contract field")}" IS NULL) AS "{field)_null_count*" for field in checked fields
+result = next(
+self._client. query(f*SELECT {null_checks} FROM "{_table(artifact)}"").result()
+failures = [field for field in checked_fields if result[f"{field}_null_count®]] if failures:
+raise ValidationError(
+*"Data contract failed for {contract,name}; null values in {failures}" if contract, business_keys;
+keys = ", ",join(
+f" (_identifier (key, 'business key')}*" for key in contract,business_keys
+
