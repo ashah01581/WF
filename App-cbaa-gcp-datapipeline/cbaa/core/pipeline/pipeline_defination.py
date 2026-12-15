@@ -100,5 +100,27 @@ return matches [0]
 
 
 
+def ordered stages(self) -> tuple[Pipelinestage, ...]:
+stages = {stage.name: stage for stage in self.stages}
+if len(stages) I= len(self.stages):
+raise Valueerror(f"Pipeline {self.strategy_id|r} contains duplicate stage names") for stage in self.stages:
+missing = set(stage.depends_on) - stages.keys()
+if missing:
+raise ValueError(
+f"Stage {stage.namelr] depends on missing stages: {sorted(missing)]
+ordered: list[PipelineStage] = []
+completed: set[str] = set)
+pending = dict(stages)
+while pending:
+ready = l
+stage
+for stage in pending.values()
+if all (dependency in completed for dependency in stage.depends_on)
+if not ready:
+raise ValueError(f"pipeline {self.strategy_idlr} contains a dependency cycle)
+ordered. extend (ready) for stage in ready:
+del pending[stage. name] completed. add(stage.name)
+return tuple(ordered)
+
 
 
