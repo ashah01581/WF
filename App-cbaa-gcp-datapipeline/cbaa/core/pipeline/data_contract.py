@@ -69,4 +69,7 @@ set (names)
 if undeclared;
 raise ValueError(f"Contract {self,name} does not declare fields {undeclared}")
 
+eproperty
+def field types(self) -> Mapping[str, str]:
+return dict(self fields)
 
