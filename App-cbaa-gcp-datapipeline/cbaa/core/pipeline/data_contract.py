@@ -30,3 +30,43 @@ except valueError as error:
 raise ValueError(f"open_end_date must be WW-MM-DD: {self.open_end_datelr}") from error
 @dataclass(frozen=True)
 
+
+@dataclass (frozen=True)
+class DataContract:
+ạiDefine the fields and publication checks a dataset promises consumers.
+Business keys must be unique, and required fields must not be null. With history"", the business keys identify an entity and publication keeps its SCD type 2 history.
+name: str
+business_keys: tuple[str, ...]
+required fields: tuple[str, ...] = ()
+pii fields: tuple[str, ...] = ()
+fields: tuple[tuple[str, str], ...] - ()
+history: ScHistory | None = None
+def
+post init (self) -> None:
+if self.history:
+if not self.business_keys:
+raise ValueError(f®Contract {self.name} history needs business_keys")
+overlap = sorted(set(self.history.columns) & set(self.business_keys))
+if overlap:
+raise ValueError(
+f®Contract {self.name] history columns are business keys: {overlap]"
+if len(set(self.history.columns)) I=len(self.history.columns):
+raise ValueError(f"Contract {self.name) history columns must be distinct")
+names = [name for name, _ in self.fields]
+if len(set (names)) I= len(names) :
+raise ValueError(f"Contract {self.name] declares a field more than once")
+unknown = sorted({kind for , kind in self.fields} - FIELD_TYPES)
+if unknown:
+raise ValueError(f Contract {self.name} uses unknown field types {unknown}i)
+if self.fields:
+history_columns = set(self.history.columns) if self.history else set()
+undeclared = sorted(
+set (self.business_keys)
+I set (self.required_fields)
+| set (self.pii_fields)
+| history_columns
+set (names)
+if undeclared;
+raise ValueError(f"Contract {self,name} does not declare fields {undeclared}")
+
+
