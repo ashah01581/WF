@@ -97,16 +97,8 @@ matches = [stage for stage in self.stages if stage.stage_type = stage_type]
 if len(matches) I= 1: raise ValueError(
 F*pipeline {self.strategy_idIr} requires exactly one {str(stage_type) Ir} stage, " fifound {len (matches)}i
 return matches [0]
-def ordered_stages(self) -› tuple[Pipelinestage, ...]:
-stages = {stage.name: stage for stage in self.stages}
-if len(stages) I= len(self.stages) :
-raise ValueError(f®pipeline {self.strategy_id!r} contains duplicate stage names®)
-for stage in self.stages:
-missing = set(stage.depends_on) - stages.keys()
-if missing:
-raise ValueError
-fiStage {stage.namelr} depends on missing stages: {sorted(missing)}
-ordered; list[Pipelinestage] - []
+
+
 
 
 
