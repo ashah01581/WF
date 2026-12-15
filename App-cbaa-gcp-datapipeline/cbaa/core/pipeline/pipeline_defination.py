@@ -75,3 +75,38 @@ _setattr_
 "stage_type", str(self,stage_type))
 (self, "settings", dict(self,settings))
 
+
+@dataclass (frozen=True)
+class Stagecontext:
+"""provide shared values to a stage builder."..
+config: Taskconfig contract: Any package: str
+@dataclass(frozen=True)
+class PipelinePlan:
+*"An executable strategy plan for one input or an input group. strategy_id: str
+stages: tuple[Pipelinestage, ...]
+contract: Any | None = None
+def validate_stage_types(self, known_stage_types: Iterable[str]) -> None:
+""Reject stage types that have no registered shared builder.*.*
+unknown = sorted({stage.stage_type for stage in self.stages} - set(known_stage_types))
+if unknown:
+raise ValueError(f"Pipeline {self.strategy_id!r} uses unknown stage types: {unknown})
+def only_stage(self, stage_type: str) -> Pipelinestage:
+**Return the one stage of * stage_type"
+required by the compiler.®"*
+matches = [stage for stage in self.stages if stage.stage_type = stage_type]
+if len(matches) I= 1: raise ValueError(
+F*pipeline {self.strategy_idIr} requires exactly one {str(stage_type) Ir} stage, " fifound {len (matches)}i
+return matches [0]
+def ordered_stages(self) -› tuple[Pipelinestage, ...]:
+stages = {stage.name: stage for stage in self.stages}
+if len(stages) I= len(self.stages) :
+raise ValueError(f®pipeline {self.strategy_id!r} contains duplicate stage names®)
+for stage in self.stages:
+missing = set(stage.depends_on) - stages.keys()
+if missing:
+raise ValueError
+fiStage {stage.namelr} depends on missing stages: {sorted(missing)}
+ordered; list[Pipelinestage] - []
+
+
+
