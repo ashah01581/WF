@@ -1,4 +1,4 @@
-"iBuild safe SQL fragments from metadata.
+    "iBuild safe SQL fragments from metadata.
 Y App-cbaa-gcp-....•
 Validate identifiers and escape values before inserting metadata into SQL.
 > github
@@ -104,4 +104,24 @@ i README.md
 41
 • 5012.zip
 return f* {escaped}*"
+
+
+def int literal(value: int) > str:
+if isinstance(value, bool) or not isinstance(value, int):
+raise ValidationError(f"Expected an integer, got {valuelr]")
+return str(value)
+def int list(values: Iterable[int])
+str:
+Return (1, 2) for an IN list; an empty list becomes * (NULL)** so IN matches nothing."*
+rendered = [int literal(value) for value in sorted(set (values))]
+return f"("
+> '-join(rendered)})" if rendered else "(NULL)"
+def uuid from(expression: str) -› str:
+"ạReturn a stable 36-character ID derived from a SQL expression.
+Stable IDs preserve alert and CBSP payload identity across reruns.
+digest = f"TO_HEX(SHA256({expression}))
+return
+f"FORMAT(°%s-%s-%s-%s-%s', SUBSTR({digest}, 1, 8), SUBSTR({digest}, 9, 4)
+fSUBSTR({digest}, 13, 4), SUBSTR({digest}, 17, 4), SUBSTR({digest}, 21, 12))
+
 
